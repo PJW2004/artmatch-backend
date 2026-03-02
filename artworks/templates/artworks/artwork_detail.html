@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ artwork.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'artworks:artwork_list' %}">작품 목록</a></li>
+    <li class="breadcrumb-item active">{{ artwork.title }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+  <!-- 작품 이미지 -->
+  <div class="col-lg-7 mb-4">
+    {% if artwork.image %}
+    <img src="{{ artwork.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ artwork.title }}">
+    {% else %}
+    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 500px;">
+      <span class="text-muted fs-4">이미지 없음</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 작품 정보 -->
+  <div class="col-lg-5">
+    <h2>{{ artwork.title }}</h2>
+    <p class="fs-5">
+      <a href="{% url 'artworks:artist_detail' artwork.artist.pk %}" class="text-decoration-none">
+        {{ artwork.artist.name }}
+      </a>
+    </p>
+
+    {% if artwork.categories.exists %}
+    <div class="mb-3">
+      {% for cat in artwork.categories.all %}
+      <span class="badge bg-secondary">{{ cat.name }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <hr>
+
+    <!-- 공간 매칭 정보 -->
+    {% if artwork.recommended_spaces.exists or artwork.mood or artwork.color_tone %}
+    <div class="mb-3">
+      <h6 class="text-muted mb-2">공간 매칭 정보</h6>
+      <table class="table table-borderless table-sm">
+        {% if artwork.recommended_spaces.exists %}
+        <tr>
+          <th class="ps-0" style="width:30%;">추천 공간</th>
+          <td>
+            {% for space in artwork.recommended_spaces.all %}
+            <a href="{% url 'artworks:artwork_list' %}?space_type={{ space.pk }}" class="badge bg-primary text-decoration-none me-1">
+              {% if space.icon %}<i class="bi {{ space.icon }}"></i> {% endif %}{{ space.name }}
+            </a>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endif %}
+        {% if artwork.mood %}
+        <tr>
+          <th class="ps-0">분위기</th>
+          <td><span class="badge bg-info text-dark">{{ artwork.get_mood_display }}</span></td>
+        </tr>
+        {% endif %}
+        {% if artwork.color_tone %}
+        <tr>
+          <th class="ps-0">색감</th>
+          <td><span class="badge bg-secondary">{{ artwork.get_color_tone_display }}</span></td>
+        </tr>
+        {% endif %}
+      </table>
+    </div>
+    <hr>
+    {% endif %}
+
+    <table class="table table-borderless">
+      {% if artwork.medium %}
+      <tr><th class="ps-0" style="width:30%;">재료</th><td>{{ artwork.medium }}</td></tr>
+      {% endif %}
+      {% if artwork.size_display %}
+      <tr><th class="ps-0">크기</th><td>{{ artwork.size_display }}</td></tr>
+      {% endif %}
+      {% if artwork.year_created %}
+      <tr><th class="ps-0">제작연도</th><td>{{ artwork.year_created }}년</td></tr>
+      {% endif %}
+      <tr><th class="ps-0">조회수</th><td>{{ artwork.views_count|intcomma }}회</td></tr>
+    </table>
+
+    <hr>
+
+    <div class="mb-3">
+      <h4 class="text-primary">{{ artwork.price|intcomma }}원</h4>
+      <p class="text-muted">렌탈 {{ artwork.rental_price|intcomma }}원/월</p>
+    </div>
+
+    {% if artwork.is_available %}
+    <div class="d-grid gap-2">
+      {% if user.is_authenticated %}
+      <a href="{% url 'orders:create' artwork.pk %}" class="btn btn-primary btn-lg">구매/렌탈 신청</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg">로그인 후 신청</a>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="alert alert-secondary">현재 판매/렌탈이 불가능한 작품입니다.</div>
+    {% endif %}
+
+    {% if user.is_staff %}
+    <hr>
+    <div class="d-flex gap-2">
+      <a href="{% url 'artworks:artwork_update' artwork.pk %}" class="btn btn-outline-primary btn-sm">수정</a>
+      <a href="{% url 'artworks:artwork_delete' artwork.pk %}" class="btn btn-outline-danger btn-sm">삭제</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if artwork.description %}
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4>작품 설명</h4>
+        <p>{{ artwork.description|linebreaks }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

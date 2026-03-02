@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ artist.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'artworks:artist_list' %}">작가 목록</a></li>
+    <li class="breadcrumb-item active">{{ artist.name }}</li>
+  </ol>
+</nav>
+
+<div class="row mb-4">
+  <div class="col-md-3 text-center">
+    {% if artist.photo %}
+    <img src="{{ artist.photo.url }}" class="rounded-circle shadow-sm mb-3"
+         alt="{{ artist.name }}" style="width: 180px; height: 180px; object-fit: cover;">
+    {% else %}
+    <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3"
+         style="width: 180px; height: 180px;">
+      <span class="text-muted" style="font-size: 4rem;">{{ artist.name|first }}</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-start">
+      <h2>{{ artist.name }}</h2>
+      {% if user.is_staff %}
+      <a href="{% url 'artworks:artist_update' artist.pk %}" class="btn btn-outline-primary btn-sm">수정</a>
+      {% endif %}
+    </div>
+    {% if artist.bio %}
+    <p>{{ artist.bio|linebreaks }}</p>
+    {% endif %}
+    {% if artist.email %}
+    <p class="text-muted">{{ artist.email }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<hr>
+
+<h3 class="mb-3">작품 ({{ artworks|length }}점)</h3>
+{% if artworks %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+  {% for artwork in artworks %}
+  <div class="col">
+    <div class="card h-100 shadow-sm artwork-card">
+      <a href="{% url 'artworks:artwork_detail' artwork.pk %}">
+        {% if artwork.image %}
+        <img src="{{ artwork.image.url }}" class="card-img-top"
+             alt="{{ artwork.title }}" style="height: 200px; object-fit: cover;">
+        {% else %}
+        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+          <span class="text-muted">이미지 없음</span>
+        </div>
+        {% endif %}
+      </a>
+      <div class="card-body">
+        <h6 class="card-title">
+          <a href="{% url 'artworks:artwork_detail' artwork.pk %}" class="text-decoration-none text-dark">
+            {{ artwork.title }}
+          </a>
+        </h6>
+        <p class="mb-1"><strong>{{ artwork.price|intcomma }}원</strong></p>
+        <p class="text-muted small mb-0">렌탈 {{ artwork.rental_price|intcomma }}원/월</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">등록된 작품이 없습니다.</p>
+{% endif %}
+{% endblock %}

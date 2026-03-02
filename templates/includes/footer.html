@@ -1,0 +1,35 @@
+<footer class="bg-dark text-light py-4 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h5>ArtPlatform</h5>
+        <p class="text-muted mb-0">
+          미술품 렌탈 & 판매 플랫폼
+        </p>
+      </div>
+      <div class="col-md-3">
+        <h6>바로가기</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'artworks:artwork_list' %}" class="text-muted text-decoration-none">작품</a></li>
+          <li><a href="{% url 'artworks:artist_list' %}" class="text-muted text-decoration-none">작가</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6>계정</h6>
+        <ul class="list-unstyled">
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:profile' %}" class="text-muted text-decoration-none">프로필</a></li>
+          <li><a href="{% url 'orders:list' %}" class="text-muted text-decoration-none">주문 내역</a></li>
+          {% else %}
+          <li><a href="{% url 'accounts:login' %}" class="text-muted text-decoration-none">로그인</a></li>
+          <li><a href="{% url 'accounts:signup' %}" class="text-muted text-decoration-none">회원가입</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary">
+    <p class="text-center text-muted mb-0">
+      &copy; 2026 ArtPlatform. Portfolio Project.
+    </p>
+  </div>
+</footer>

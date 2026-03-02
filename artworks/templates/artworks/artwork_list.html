@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}작품 목록{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- 사이드바: 검색/필터 -->
+  <div class="col-lg-3 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">검색 & 필터</h5>
+        <form method="get" action="{% url 'artworks:artwork_list' %}">
+          <div class="mb-3">
+            <input type="text" name="q" class="form-control" placeholder="작품명, 작가명 검색..."
+                   value="{{ request.GET.q|default:'' }}">
+          </div>
+
+          <h6>공간 유형</h6>
+          <div class="mb-3">
+            <a href="{% url 'artworks:artwork_list' %}"
+               class="btn btn-sm {% if not current_space_type %}btn-primary{% else %}btn-outline-secondary{% endif %} mb-1">
+              전체
+            </a>
+            {% for space in space_types %}
+            <a href="?space_type={{ space.pk }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.mood %}&mood={{ request.GET.mood }}{% endif %}{% if request.GET.color_tone %}&color_tone={{ request.GET.color_tone }}{% endif %}"
+               class="btn btn-sm {% if current_space_type == space.pk|stringformat:'d' %}btn-primary{% else %}btn-outline-secondary{% endif %} mb-1">
+              {% if space.icon %}<i class="bi {{ space.icon }}"></i> {% endif %}{{ space.name }}
+            </a>
+            {% endfor %}
+          </div>
+
+          <h6>분위기</h6>
+          <div class="mb-3">
+            <select name="mood" class="form-select form-select-sm">
+              <option value="">전체</option>
+              <option value="modern" {% if current_mood == 'modern' %}selected{% endif %}>모던</option>
+              <option value="warm" {% if current_mood == 'warm' %}selected{% endif %}>따뜻한</option>
+              <option value="minimal" {% if current_mood == 'minimal' %}selected{% endif %}>미니멀</option>
+              <option value="natural" {% if current_mood == 'natural' %}selected{% endif %}>자연적</option>
+              <option value="intense" {% if current_mood == 'intense' %}selected{% endif %}>강렬한</option>
+              <option value="calm" {% if current_mood == 'calm' %}selected{% endif %}>차분한</option>
+            </select>
+          </div>
+
+          <h6>색감</h6>
+          <div class="mb-3">
+            <select name="color_tone" class="form-select form-select-sm">
+              <option value="">전체</option>
+              <option value="warm" {% if current_color_tone == 'warm' %}selected{% endif %}>따뜻한 톤</option>
+              <option value="cool" {% if current_color_tone == 'cool' %}selected{% endif %}>차가운 톤</option>
+              <option value="mono" {% if current_color_tone == 'mono' %}selected{% endif %}>모노톤</option>
+              <option value="colorful" {% if current_color_tone == 'colorful' %}selected{% endif %}>다채로운</option>
+            </select>
+          </div>
+
+          <h6>카테고리</h6>
+          <div class="mb-3">
+            <a href="{% url 'artworks:artwork_list' %}"
+               class="btn btn-sm {% if not current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} mb-1">
+              전체
+            </a>
+            {% for cat in categories %}
+            <a href="?category={{ cat.pk }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.space_type %}&space_type={{ request.GET.space_type }}{% endif %}{% if request.GET.mood %}&mood={{ request.GET.mood }}{% endif %}{% if request.GET.color_tone %}&color_tone={{ request.GET.color_tone }}{% endif %}"
+               class="btn btn-sm {% if current_category == cat.pk|stringformat:'d' %}btn-primary{% else %}btn-outline-secondary{% endif %} mb-1">
+              {{ cat.name }}
+            </a>
+            {% endfor %}
+          </div>
+
+          <h6>가격대</h6>
+          <div class="row mb-3">
+            <div class="col-6">
+              <input type="number" name="min_price" class="form-control form-control-sm"
+                     placeholder="최소" value="{{ request.GET.min_price|default:'' }}">
+            </div>
+            <div class="col-6">
+              <input type="number" name="max_price" class="form-control form-control-sm"
+                     placeholder="최대" value="{{ request.GET.max_price|default:'' }}">
+            </div>
+          </div>
+
+          <h6>정렬</h6>
+          <div class="mb-3">
+            <select name="ordering" class="form-select form-select-sm">
+              <option value="-created_at" {% if request.GET.ordering == '-created_at' or not request.GET.ordering %}selected{% endif %}>최신순</option>
+              <option value="price" {% if request.GET.ordering == 'price' %}selected{% endif %}>가격 낮은순</option>
+              <option value="-price" {% if request.GET.ordering == '-price' %}selected{% endif %}>가격 높은순</option>
+              <option value="-views_count" {% if request.GET.ordering == '-views_count' %}selected{% endif %}>인기순</option>
+            </select>
+          </div>
+
+          {% if request.GET.category %}
+          <input type="hidden" name="category" value="{{ request.GET.category }}">
+          {% endif %}
+          {% if request.GET.space_type %}
+          <input type="hidden" name="space_type" value="{{ request.GET.space_type }}">
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary w-100">검색</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작품 그리드 -->
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>작품 목록</h2>
+      {% if user.is_staff %}
+      <a href="{% url 'artworks:artwork_create' %}" class="btn btn-primary btn-sm">작품 등록</a>
+      {% endif %}
+    </div>
+
+    {% if artworks %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+      {% for artwork in artworks %}
+      <div class="col">
+        <div class="card h-100 shadow-sm artwork-card">
+          <a href="{% url 'artworks:artwork_detail' artwork.pk %}">
+            {% if artwork.image %}
+            <img src="{{ artwork.image.url }}" class="card-img-top" alt="{{ artwork.title }}"
+                 style="height: 250px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                 style="height: 250px;">
+              <span class="text-muted">이미지 없음</span>
+            </div>
+            {% endif %}
+          </a>
+          <div class="card-body">
+            <h6 class="card-title mb-1">
+              <a href="{% url 'artworks:artwork_detail' artwork.pk %}" class="text-decoration-none text-dark">
+                {{ artwork.title }}
+              </a>
+            </h6>
+            <p class="text-muted small mb-2">
+              <a href="{% url 'artworks:artist_detail' artwork.artist.pk %}" class="text-decoration-none">
+                {{ artwork.artist.name }}
+              </a>
+            </p>
+            {% if artwork.mood %}
+            <span class="badge bg-info text-dark me-1">{{ artwork.get_mood_display }}</span>
+            {% endif %}
+            {% if artwork.color_tone %}
+            <span class="badge bg-secondary me-1">{{ artwork.get_color_tone_display }}</span>
+            {% endif %}
+            <p class="mb-1 mt-2"><strong>{{ artwork.price|intcomma }}원</strong></p>
+            <p class="text-muted small mb-0">렌탈 {{ artwork.rental_price|intcomma }}원/월</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 페이지네이션 -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">이전</a>
+        </li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">다음</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+      <p class="text-muted fs-5">검색 결과가 없습니다.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+app_name = 'orders'
+
+urlpatterns = [
+    path('', views.OrderListView.as_view(), name='list'),
+    path('<int:pk>/', views.OrderDetailView.as_view(), name='detail'),
+    path('create/<int:artwork_pk>/', views.order_create_view, name='create'),
+    path('<int:pk>/cancel/', views.order_cancel_view, name='cancel'),
+]

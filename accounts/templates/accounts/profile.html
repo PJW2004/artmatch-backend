@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}내 프로필{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="card-title mb-0">내 프로필</h2>
+          <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary btn-sm">수정</a>
+        </div>
+        <table class="table">
+          <tr>
+            <th style="width: 30%;">사용자명</th>
+            <td>{{ user.username }}</td>
+          </tr>
+          <tr>
+            <th>이름</th>
+            <td>{{ user.get_full_name|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>이메일</th>
+            <td>{{ user.email|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>전화번호</th>
+            <td>{{ user.profile.phone|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>주소</th>
+            <td>{{ user.profile.address|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>가입일</th>
+            <td>{{ user.date_joined|date:"Y년 m월 d일" }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+      <div class="card-body">
+        <h4 class="card-title">최근 주문</h4>
+        {% if user.orders.exists %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>주문번호</th>
+                <th>작품</th>
+                <th>유형</th>
+                <th>상태</th>
+                <th>금액</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in user.orders.all|dictsortreversed:"created_at"|slice:":5" %}
+              <tr>
+                <td><a href="{% url 'orders:detail' order.pk %}">#{{ order.pk }}</a></td>
+                <td>{{ order.artwork.title }}</td>
+                <td>{{ order.get_order_type_display }}</td>
+                <td>{{ order.get_status_display }}</td>
+                <td>{{ order.total_price|floatformat:0 }}원</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted">주문 내역이 없습니다.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

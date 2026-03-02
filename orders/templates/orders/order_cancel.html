@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}주문 취소{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-danger">
+      <div class="card-body p-4 text-center">
+        <h3 class="text-danger mb-3">주문 취소</h3>
+        <p>정말 주문 <strong>#{{ order.pk }}</strong>을(를) 취소하시겠습니까?</p>
+        <p class="text-muted">
+          작품: {{ order.artwork.title }}<br>
+          금액: {{ order.total_price|intcomma }}원
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="submit" class="btn btn-danger">취소 확인</button>
+            <a href="{% url 'orders:detail' order.pk %}" class="btn btn-outline-secondary">돌아가기</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
